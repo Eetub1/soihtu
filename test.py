@@ -4,9 +4,9 @@ from soihtu import nn
 class NeuralNetwork:
 
     def __init__(self):
-        self.l1      = nn.Linear(10, 20)
+        self.l1      = nn.Linear(10, 20, init="kaiming")
         self.relu    = nn.ReLU()
-        self.l2      = nn.Linear(20, 2)
+        self.l2      = nn.Linear(20, 2, init="xavier")
         self.sigmoid = nn.Sigmoid()
 
     def forward(self, x):

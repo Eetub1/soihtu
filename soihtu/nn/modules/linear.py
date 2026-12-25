@@ -1,16 +1,24 @@
 import numpy as np
+import math
+from ..init import kaiming_normal, xavier_normal, default
 
 class Linear():
 
-    def __init__(self, in_features, out_features, bias=True):
-        self.in_features = in_features
-        self.out_features = out_features
-        self.weights = np.random.randn(in_features, out_features) # TODO: initialize some other way
-        if bias:
-            self.bias = np.random.rand(1)
+    def __init__(self, in_f, out_f, bias=True, init="default"):
+        self.in_f = in_f
+        self.out_f = out_f
+
+        if init == "kaiming":
+            self.weight = kaiming_normal(in_f, out_f)
+        elif init == "xavier":
+            self.weight = xavier_normal(in_f, out_f)
+        else:
+            self.weight = default(in_f, out_f)
+
+        self.bias = np.zeros(out_f) if bias else None
 
     def __call__(self, x):
-        out = x @ self.weights
-        if self.bias:
+        out = x @ self.weight
+        if self.bias is not None:
             out += self.bias
         return out
