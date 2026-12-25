@@ -5,4 +5,4 @@ A Deep Learning library with support for
 - Convolutional Neural Networks
 - Large Language Models
 
-Everything is made by myself with numpy and I'm trying to mirror the PyTorch API as close as possible.
+Everything is made by me with numpy and I'm trying to mirror the PyTorch API as close as possible.

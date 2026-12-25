@@ -1,8 +1,7 @@
 import numpy as np
-
 from soihtu import nn
 
-class Test:
+class NeuralNetwork:
 
     def __init__(self):
         self.l1      = nn.Linear(10, 20)
@@ -17,6 +16,6 @@ class Test:
         x = self.sigmoid(x)
         return x
 
-test = Test()
+net = NeuralNetwork()
 x = np.random.randn(10)
-print(test.forward(x))
+print(net.forward(x))
