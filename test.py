@@ -1,8 +1,22 @@
 import numpy as np
 
-from soihtu.nn.modules import Linear
+from soihtu import nn
 
-linear = Linear(5, 5)
-x = np.random.randn(5)
-y = linear(x)
-print(y)
+class Test:
+
+    def __init__(self):
+        self.l1      = nn.Linear(10, 20)
+        self.relu    = nn.ReLU()
+        self.l2      = nn.Linear(20, 2)
+        self.sigmoid = nn.Sigmoid()
+
+    def forward(self, x):
+        x = self.l1(x)
+        x = self.relu(x)
+        x = self.l2(x)
+        x = self.sigmoid(x)
+        return x
+
+test = Test()
+x = np.random.randn(10)
+print(test.forward(x))
