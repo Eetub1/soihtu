@@ -24,16 +24,20 @@ def train():
 
     for i in range(epochs):
         # forward pass
-        y_pred = model.forward(x)
-        print("Predictions: ", y_pred)
+        y_prob = model.forward(x)
+        # print("Predicted probabilities: ", y_prob)
 
         # calculate loss
-        loss = nn.binary_cross_entropy(y_pred, y)
+        loss = nn.binary_cross_entropy(y_prob, y)
+        # print(y.shape)
         
         # calculate gradients
-        # model.backward() ??
+        # clip y_prob so there is no division by zero accidentally
+        epsilon = 1e-7
+        y_prob = np.clip(y_prob, epsilon, 1 - epsilon)
+        dLdBCE = - 1 / y.shape * (y / y_prob - (1 - y) / (1 - y_prob)) 
 
-        # update weights
+        # update weights TODO
 
 model = NeuralNetwork()
 x, y = make_moons(n_samples=10, noise=0.1, random_state=42)
