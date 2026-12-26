@@ -1,1 +1,1 @@
-from .modules import Linear, ReLU, Sigmoid, Softmax
+from .modules import Linear, ReLU, Sigmoid, Softmax, cross_entropy, binary_cross_entropy

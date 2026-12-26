@@ -18,6 +18,10 @@ class Linear():
         self.bias = np.zeros(out_f) if bias else None
 
     def __call__(self, x):
+        assert x.shape[1] == self.weight.shape[0]
+        print("Weights dim: ", self.weight.shape)
+        print("X dim: ", x.shape)
+
         out = x @ self.weight
         if self.bias is not None:
             out += self.bias
