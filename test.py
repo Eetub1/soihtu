@@ -20,7 +20,8 @@ class NeuralNetwork:
 
 
 def train():
-    epochs = 1
+    epochs = 50
+    lr = 0.1
 
     for i in range(epochs):
         # forward pass
@@ -29,6 +30,8 @@ def train():
 
         # calculate loss
         loss = nn.binary_cross_entropy(y_prob, y)
+        accuracy = np.mean((y_prob > 0.5) == y)
+        print(f"Iteration {i}, loss: {loss:.5f}, accuracy: {accuracy * 100:.2f}%")
         # print(y.shape)
         
         # calculate gradients manually
@@ -47,11 +50,15 @@ def train():
         dL_dw1 = dz1_dw1.T @ dL_dz1
         dL_db1 = np.sum(dL_dz1, axis=0)
 
+        # update weights
+        model.l1.weight -= lr * dL_dw1
+        model.l1.bias -= lr * dL_db1
+        model.l2.weight -= lr * dL_dw2
+        model.l2.bias -= lr * dL_db2
 
-        # update weights TODO
 
 model = NeuralNetwork()
-x, y = make_moons(n_samples=10, noise=0.1, random_state=42)
+x, y = make_moons(n_samples=500, noise=0.1, random_state=42)
 y = y.reshape(-1, 1)
 
 # print(x.shape)
