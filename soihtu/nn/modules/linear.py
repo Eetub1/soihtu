@@ -19,8 +19,7 @@ class Linear():
 
     def __call__(self, x):
         assert x.shape[1] == self.weight.shape[0]
-        print("Weights dim: ", self.weight.shape)
-        print("X dim: ", x.shape)
+        self.input = x # save input for backward pass
 
         out = x @ self.weight
         if self.bias is not None:

@@ -31,11 +31,22 @@ def train():
         loss = nn.binary_cross_entropy(y_prob, y)
         # print(y.shape)
         
-        # calculate gradients
-        # clip y_prob so there is no division by zero accidentally
-        epsilon = 1e-7
+        # calculate gradients manually
+        epsilon = 1e-7 # clip y_prob so there is no division by zero
         y_prob = np.clip(y_prob, epsilon, 1 - epsilon)
-        dLdBCE = - 1 / y.shape * (y / y_prob - (1 - y) / (1 - y_prob)) 
+        dL_dprob = - 1 / y.size * (y / y_prob - (1 - y) / (1 - y_prob))
+        dprob_dz2 = y_prob * (1 - y_prob)
+        dL_dz2 = dL_dprob * dprob_dz2
+        dz2_dw2 = model.l2.input
+        dL_dw2 = dz2_dw2.T @ dL_dz2
+        dL_db2 = np.sum(dL_dz2, axis=0)
+        da_dz1 = model.relu.input > 0 # ReLU's derivative 
+        dL_da = dL_dz2 @ model.l2.weight.T
+        dL_dz1 = dL_da * da_dz1
+        dz1_dw1 = model.l1.input
+        dL_dw1 = dz1_dw1.T @ dL_dz1
+        dL_db1 = np.sum(dL_dz1, axis=0)
+
 
         # update weights TODO
 
@@ -43,7 +54,7 @@ model = NeuralNetwork()
 x, y = make_moons(n_samples=10, noise=0.1, random_state=42)
 y = y.reshape(-1, 1)
 
-print(x.shape)
-print(y.shape)
+# print(x.shape)
+# print(y.shape)
 
 train()

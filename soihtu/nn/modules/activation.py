@@ -3,6 +3,7 @@ import numpy as np
 class ReLU:
 
     def __call__(self, x):
+        self.input = x
         return np.maximum(0, x)
 
 
