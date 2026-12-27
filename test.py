@@ -1,6 +1,5 @@
 import numpy as np
 from sklearn.datasets import make_moons
-
 from soihtu import nn
 
 class NeuralNetwork:
@@ -18,23 +17,33 @@ class NeuralNetwork:
         x = self.sigmoid(x)
         return x
 
+    def backward(self, grads):
+        pass
+        
 
 def train():
     epochs = 50
     lr = 0.1
 
+    criterion = nn.BCELoss()
+
     for i in range(epochs):
         # forward pass
         y_prob = model.forward(x)
-        # print("Predicted probabilities: ", y_prob)
 
         # calculate loss
-        loss = nn.binary_cross_entropy(y_prob, y)
+        loss = criterion(y_prob, y)
         accuracy = np.mean((y_prob > 0.5) == y)
         print(f"Iteration {i}, loss: {loss:.5f}, accuracy: {accuracy * 100:.2f}%")
-        # print(y.shape)
         
-        # calculate gradients manually
+        # calculate gradients
+        loss_grads_auto = criterion.backward()
+        model.backward(loss_grads_auto) # does nothing currently
+
+        # update weights
+        # model.update()
+
+        
         epsilon = 1e-7 # clip y_prob so there is no division by zero
         y_prob = np.clip(y_prob, epsilon, 1 - epsilon)
         dL_dprob = - 1 / y.size * (y / y_prob - (1 - y) / (1 - y_prob))
@@ -49,6 +58,8 @@ def train():
         dz1_dw1 = model.l1.input
         dL_dw1 = dz1_dw1.T @ dL_dz1
         dL_db1 = np.sum(dL_dz1, axis=0)
+
+        print(np.allclose(loss_grads_auto, dL_dprob))
 
         # update weights
         model.l1.weight -= lr * dL_dw1

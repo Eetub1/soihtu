@@ -15,7 +15,6 @@ class Sigmoid:
     def __call__(self, x):
         return 1 / (1 + np.exp(-x))
 
-
 class Softmax:
     """
         Softmax is used for multiclass classification
