@@ -26,14 +26,14 @@ class NeuralNetwork:
 
     def update(self, lr):
         self.l1.weight -= lr * self.l1.weight_grad
-        model.l1.bias -= lr * self.l1.bias_grad
-        model.l2.weight -= lr * self.l2.weight_grad
-        model.l2.bias -= lr * self.l2.bias_grad
+        self.l1.bias -= lr * self.l1.bias_grad
+        self.l2.weight -= lr * self.l2.weight_grad
+        self.l2.bias -= lr * self.l2.bias_grad
 
 
 def train():
-    epochs = 50
-    lr = 0.1
+    epochs = 200
+    lr = 1
 
     criterion = nn.BCELoss()
 
@@ -55,7 +55,7 @@ def train():
 
 np.random.seed(42)
 
-# accuracy with automatic backprop: 86.55%
+# accuracy with automatic backprop: 99.61%
 
 model = NeuralNetwork()
 x, y = make_moons(n_samples=513, noise=0.1, random_state=42)

@@ -1,0 +1,11 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "soihtu"
+version = "0.1.0"
+dependencies = ["numpy"]
+
+[tool.setuptools.packages.find]
+include = ["soihtu*"]

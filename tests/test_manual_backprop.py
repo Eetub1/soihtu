@@ -21,18 +21,10 @@ class NeuralNetwork:
         x = self.sigmoid(x)
         return x
 
-    def backward(self, grads):
-        # grads come from loss function
-        # grads = self.sigmoid.backward(grads)
-        # grads = self.l2.backward(grads)
-        # grads = self.relu.backward(grads)
-        # grads = self.l1.backward(grads)
-        pass
-        
 
 def train():
-    epochs = 50
-    lr = 0.1
+    epochs = 200
+    lr = 1
 
     criterion = nn.BCELoss()
 
@@ -110,9 +102,10 @@ def train():
 
 np.random.seed(42)
 
-# accuracy with manual backprop: 86.55%
+# accuracy with manual backprop: 99.61%
 
 model = NeuralNetwork()
 x, y = make_moons(n_samples=513, noise=0.1, random_state=42)
+y = y.reshape(-1, 1)
 
 train()
