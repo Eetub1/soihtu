@@ -46,8 +46,7 @@ def train():
         # model.backward(loss_grads_auto)
 
         sigmoid_grads_auto = model.sigmoid.backward(loss_grads_auto)
-
-
+        l2_grads_auto = model.l2.backward(sigmoid_grads_auto)
 
         # update weights
         # model.update()
@@ -61,23 +60,33 @@ def train():
         dprob_dz2 = y_prob * (1 - y_prob)
         dL_dz2 = dL_dprob * dprob_dz2
 
+        # How layer 2 weights and bias affect the loss
         dz2_dw2 = model.l2.input
         dL_dw2 = dz2_dw2.T @ dL_dz2
         dL_db2 = np.sum(dL_dz2, axis=0)
+        dL_da1 = dL_dz2 @ model.l2.weight.T
+
         da_dz1 = model.relu.input > 0 # ReLU's derivative 
-        dL_da = dL_dz2 @ model.l2.weight.T
-        dL_dz1 = dL_da * da_dz1
+        dL_dz1 = dL_da1 * da_dz1
+
         dz1_dw1 = model.l1.input
         dL_dw1 = dz1_dw1.T @ dL_dz1
         dL_db1 = np.sum(dL_dz1, axis=0)
 
-        dL_dprob_diff = np.allclose(loss_grads_auto, dL_dprob)
-        if not dL_dprob_diff:
-            print("dL_dprobs differ")
+        if not np.allclose(loss_grads_auto, dL_dprob):
+            print("dL_dprob differs")
 
-        dL_dz2_diff = np.allclose(sigmoid_grads_auto, dL_dz2)
-        if not dL_dz2_diff:
-            print("dL_dz2 differ")
+        if not np.allclose(sigmoid_grads_auto, dL_dz2):
+            print("dL_dz2 differs")
+
+        # l2 test
+        if not np.allclose(model.l2.weight_grad, dL_dw2):
+            print("dL_dw2 differs")
+        if not np.allclose(model.l2.bias_grad, dL_db2):
+            print("dL_db2 differs")
+        if not np.allclose(l2_grads_auto, dL_da1):
+            print("dL_da1 differs")
+
 
         # TODO: this should be done automatically
         # update weights

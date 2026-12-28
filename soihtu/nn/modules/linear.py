@@ -25,3 +25,9 @@ class Linear():
         if self.bias is not None:
             out += self.bias
         return out
+
+    def backward(self, grads):
+        self.weight_grad = self.input.T @ grads
+        self.bias_grad = np.sum(grads, axis=0)
+        dL_da = grads @ self.weight.T
+        return dL_da
