@@ -1,34 +1,7 @@
 import numpy as np
 from sklearn.datasets import make_moons
 from soihtu import nn
-
-class NeuralNetwork:
-
-    def __init__(self):
-        self.l1      = nn.Linear(2, 50, init="kaiming")
-        self.relu    = nn.ReLU()
-        self.l2      = nn.Linear(50, 1, init="xavier")
-        self.sigmoid = nn.Sigmoid()
-
-    def forward(self, x):
-        x = self.l1(x)
-        x = self.relu(x)
-        x = self.l2(x)
-        x = self.sigmoid(x)
-        return x
-
-    def backward(self, grads):
-        # grads come from loss function
-        grads = self.sigmoid.backward(grads)
-        grads = self.l2.backward(grads)
-        grads = self.relu.backward(grads)
-        self.l1.backward(grads)
-
-    def update(self, lr):
-        self.l1.weight -= lr * self.l1.weight_grad
-        self.l1.bias -= lr * self.l1.bias_grad
-        self.l2.weight -= lr * self.l2.weight_grad
-        self.l2.bias -= lr * self.l2.bias_grad
+from soihtu import optim
 
 
 def train():
@@ -36,29 +9,24 @@ def train():
     lr = 1
 
     criterion = nn.BCELoss()
+    optimizer = optim.SGD(model.parameters(), lr=lr)
 
     for i in range(epochs):
-        # forward pass
         y_prob = model.forward(x)
-
-        # calculate loss
         loss = criterion(y_prob, y)
-        accuracy = np.mean((y_prob > 0.5) == y)
-        print(f"Iteration {i}, loss: {loss:.5f}, accuracy: {accuracy * 100:.2f}%")
-        
-        # calculate gradients
         model.backward(criterion.backward())
-
-        # update weights
-        model.update(lr)
-
+        optimizer.step()
+        print(f"Iteration {i}, loss: {loss:.5f}, accuracy: {np.mean((y_prob > 0.5) == y) * 100:.2f}%")
 
 np.random.seed(42)
+model = nn.Sequential(
+    nn.Linear(2, 50, init="kaiming"),
+    nn.ReLU(),
+    nn.Linear(50, 1, init="xavier"),
+    nn.Sigmoid(),
+)
 
-# accuracy with automatic backprop: 99.61%
-
-model = NeuralNetwork()
 x, y = make_moons(n_samples=513, noise=0.1, random_state=42)
 y = y.reshape(-1, 1)
 
-train()
+train() # accuracy with automatic backprop: 99.61%

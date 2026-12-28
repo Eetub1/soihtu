@@ -60,7 +60,7 @@ def train():
         dL_db2 = np.sum(dL_dz2, axis=0)
 
         # How ReLU activations affect the loss
-        dL_da1 = dL_dz2 @ model.l2.weight.T
+        dL_da1 = dL_dz2 @ model.l2.weight.data.T
 
         # How layer 1 weights and bias affect the loss
         da_dz1 = model.relu.input > 0 # ReLU's derivative 
@@ -77,9 +77,9 @@ def train():
             print("dL_dz2 differs")
 
         # Layer 2
-        if not np.allclose(model.l2.weight_grad, dL_dw2):
+        if not np.allclose(model.l2.weight.grad, dL_dw2):
             print("dL_dw2 differs")
-        if not np.allclose(model.l2.bias_grad, dL_db2):
+        if not np.allclose(model.l2.bias.grad, dL_db2):
             print("dL_db2 differs")
         if not np.allclose(l2_grads_auto, dL_da1):
             print("dL_da1 differs")
@@ -89,24 +89,21 @@ def train():
             print("dL_dz1 differs")
 
         # Layer 1
-        if not np.allclose(model.l1.weight_grad, dL_dw1):
+        if not np.allclose(model.l1.weight.grad, dL_dw1):
             print("dL_dw1 differs")
-        if not np.allclose(model.l1.bias_grad, dL_db1):
+        if not np.allclose(model.l1.bias.grad, dL_db1):
             print("dL_db1 differs")
 
         # update weights
-        model.l1.weight -= lr * dL_dw1
-        model.l1.bias -= lr * dL_db1
-        model.l2.weight -= lr * dL_dw2
-        model.l2.bias -= lr * dL_db2
+        model.l1.weight.data -= lr * dL_dw1
+        model.l1.bias.data -= lr * dL_db1
+        model.l2.weight.data -= lr * dL_dw2
+        model.l2.bias.data -= lr * dL_db2
 
 
 np.random.seed(42)
-
-# accuracy with manual backprop: 99.61%
-
 model = NeuralNetwork()
 x, y = make_moons(n_samples=513, noise=0.1, random_state=42)
 y = y.reshape(-1, 1)
 
-train()
+train() # accuracy with manual backprop: 99.61%

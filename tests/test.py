@@ -1,6 +1,7 @@
 import numpy as np
 from sklearn.datasets import make_moons
 from soihtu import nn
+from soihtu import optim
 
 
 def train():
@@ -8,25 +9,16 @@ def train():
     lr = 1
 
     criterion = nn.BCELoss()
+    optimizer = optim.SGD(model.parameters(), lr=lr)
 
     for i in range(epochs):
-        # forward pass
         y_prob = model.forward(x)
-
-        # calculate loss
         loss = criterion(y_prob, y)
-        accuracy = np.mean((y_prob > 0.5) == y)
-        print(f"Iteration {i}, loss: {loss:.5f}, accuracy: {accuracy * 100:.2f}%")
-        
-        # calculate gradients
         model.backward(criterion.backward())
-
-        # update weights
-        model.update(lr)
-
+        optimizer.step()
+        print(f"Iteration {i}, loss: {loss:.5f}, accuracy: {np.mean((y_prob > 0.5) == y) * 100:.2f}%")
 
 np.random.seed(42)
-
 model = nn.Sequential(
     nn.Linear(2, 50, init="kaiming"),
     nn.ReLU(),

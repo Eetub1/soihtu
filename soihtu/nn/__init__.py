@@ -1,1 +1,9 @@
-from .modules import Linear, ReLU, Sigmoid, Softmax, BCELoss, CrossEntropyLoss, Sequential
+from .modules import (
+    Linear,
+    ReLU,
+    Sigmoid,
+    Softmax,
+    BCELoss,
+    CrossEntropyLoss,
+    Sequential,
+)
