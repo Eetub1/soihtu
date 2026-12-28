@@ -1,10 +1,11 @@
+"""
+    Train a simple binary classification neural network with backpropagation done by hand
+"""
+
 import numpy as np
 from sklearn.datasets import make_moons
 from soihtu import nn
 
-"""
-    Train a simple binary classification neural network with backpropagation done by hand
-"""
 
 class NeuralNetwork:
 
