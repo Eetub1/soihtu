@@ -13,7 +13,12 @@ class Sigmoid:
     """
 
     def __call__(self, x):
-        return 1 / (1 + np.exp(-x))
+        self.output = 1 / (1 + np.exp(-x))
+        return self.output
+
+    def backward(self, grads):
+        local_grad = self.output * (1 - self.output)
+        return grads * local_grad
 
 class Softmax:
     """

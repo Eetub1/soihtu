@@ -18,6 +18,11 @@ class NeuralNetwork:
         return x
 
     def backward(self, grads):
+        # grads come from loss function
+        # grads = self.sigmoid.backward(grads)
+        # grads = self.l2.backward(grads)
+        # grads = self.relu.backward(grads)
+        # grads = self.l1.backward(grads)
         pass
         
 
@@ -38,17 +43,24 @@ def train():
         
         # calculate gradients
         loss_grads_auto = criterion.backward()
-        model.backward(loss_grads_auto) # does nothing currently
+        # model.backward(loss_grads_auto)
+
+        sigmoid_grads_auto = model.sigmoid.backward(loss_grads_auto)
+
+
 
         # update weights
         # model.update()
 
-        
+        # How probabilities from sigmoid affect the loss
         epsilon = 1e-7 # clip y_prob so there is no division by zero
         y_prob = np.clip(y_prob, epsilon, 1 - epsilon)
         dL_dprob = - 1 / y.size * (y / y_prob - (1 - y) / (1 - y_prob))
+
+        # How layer 2 preactivations (z_2) affect the loss
         dprob_dz2 = y_prob * (1 - y_prob)
         dL_dz2 = dL_dprob * dprob_dz2
+
         dz2_dw2 = model.l2.input
         dL_dw2 = dz2_dw2.T @ dL_dz2
         dL_db2 = np.sum(dL_dz2, axis=0)
@@ -59,8 +71,15 @@ def train():
         dL_dw1 = dz1_dw1.T @ dL_dz1
         dL_db1 = np.sum(dL_dz1, axis=0)
 
-        print(np.allclose(loss_grads_auto, dL_dprob))
+        dL_dprob_diff = np.allclose(loss_grads_auto, dL_dprob)
+        if not dL_dprob_diff:
+            print("dL_dprobs differ")
 
+        dL_dz2_diff = np.allclose(sigmoid_grads_auto, dL_dz2)
+        if not dL_dz2_diff:
+            print("dL_dz2 differ")
+
+        # TODO: this should be done automatically
         # update weights
         model.l1.weight -= lr * dL_dw1
         model.l1.bias -= lr * dL_db1
