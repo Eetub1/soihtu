@@ -6,6 +6,9 @@ class ReLU:
         self.input = x
         return np.maximum(0, x)
 
+    def backward(self, grads):
+        local_grad = self.input > 0
+        return grads * local_grad
 
 class Sigmoid:
     """
