@@ -15,7 +15,7 @@ class NeuralNetwork:
         self.l2      = nn.Linear(50, 1, init="xavier")
         self.sigmoid = nn.Sigmoid()
 
-    def forward(self, x):
+    def __call__(self, x):
         x = self.l1(x)
         x = self.relu(x)
         x = self.l2(x)
@@ -23,7 +23,7 @@ class NeuralNetwork:
         return x
 
 
-def train():
+def train(x, y):
     epochs = 200
     lr = 1
 
@@ -31,7 +31,7 @@ def train():
 
     for i in range(epochs):
         # forward pass
-        y_prob = model.forward(x)
+        y_prob = model(x)
 
         # calculate loss
         loss = criterion(y_prob, y)
@@ -106,4 +106,4 @@ model = NeuralNetwork()
 x, y = make_moons(n_samples=513, noise=0.1, random_state=42)
 y = y.reshape(-1, 1)
 
-train() # accuracy with manual backprop: 99.61%
+train(x, y) # accuracy with manual backprop: 99.61%
