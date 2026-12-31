@@ -4,6 +4,7 @@ from sklearn.model_selection import train_test_split
 
 from soihtu import nn
 from soihtu import optim
+from soihtu import Tensor
 
 
 def train(x, y, model, criterion, optimizer, epochs, verbose=True):
