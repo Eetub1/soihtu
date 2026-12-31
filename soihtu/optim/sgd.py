@@ -7,3 +7,7 @@ class SGD:
     def step(self):
         for param in self.parameters:
             param.data -= self.lr * param.grad
+
+    def zero_grad(self):
+        for param in self.parameters:
+            param.grad = 0

@@ -2,11 +2,13 @@
     The base version of this class is shamelessly copied from Andrej Karpathy's micrograd :)
 """
 
+import numpy as np
+
 class Tensor:
 
     def __init__(self, data, children=()):
-        self.data = data
-        self.grad = 0
+        self.data = np.asarray(data, dtype=float)
+        self.grad = np.zeros_like(self.data)
         self.backward_local = lambda: None # leaf nodes have an empty function
         self.prev = set(children)
 
@@ -41,8 +43,17 @@ class Tensor:
 
         return out
 
+    def sigmoid(self):
+        out = Tensor(1 / (1 + np.exp(-self.data)), (self,))
+
+        def backward_local():
+            self.grad += out.data * (1 - out.data) * out.grad
+        out.backward_local = backward_local
+
+        return out
+
     def relu(self):
-        out = Tensor(0 if self.data < 0 else self.data, (self,))
+        out = Tensor(np.maximum(0, self.data), (self,))
 
         def backward_local():
             self.grad += (out.data > 0) * out.grad
@@ -65,6 +76,22 @@ class Tensor:
         for v in reversed(topo):
             v.backward_local()
 
+    def clip(self, epsilon):
+        out = Tensor(np.clip(self.data, epsilon, 1 - epsilon))
+
+        def backward_local():
+            # TODO
+            pass
+        out.backward_local = backward_local
+
+        return out
+
+
+
+    @property
+    def shape(self):
+        return self.data.shape
+
     def __neg__(self): # -self
         return self * -1
 
@@ -85,3 +112,6 @@ class Tensor:
 
     def __rtruediv__(self, other): # other / self
         return other * self**-1
+
+    def __matmul__(self, other): # self @ other
+        return Tensor(self.data @ other.data)

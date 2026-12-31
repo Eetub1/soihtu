@@ -10,12 +10,6 @@ class Sequential:
             x = layer(x)
         return x
 
-    def backward(self, grads):
-        # grads come from the loss function
-        for layer in reversed(self.layers):
-            grads = layer.backward(grads)
-        return grads
-
     def parameters(self):
         params = []
         for layer in self.layers:

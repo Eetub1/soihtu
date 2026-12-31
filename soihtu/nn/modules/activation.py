@@ -3,12 +3,7 @@ import numpy as np
 class ReLU:
 
     def __call__(self, x):
-        self.input = x
-        return np.maximum(0, x)
-
-    def backward(self, grads):
-        local_grad = self.input > 0
-        return grads * local_grad
+        return x.relu()
 
 class Sigmoid:
     """
@@ -16,12 +11,7 @@ class Sigmoid:
     """
 
     def __call__(self, x):
-        self.output = 1 / (1 + np.exp(-x))
-        return self.output
-
-    def backward(self, grads):
-        local_grad = self.output * (1 - self.output)
-        return grads * local_grad
+        return x.sigmoid()
 
 class Softmax:
     """
@@ -29,6 +19,7 @@ class Softmax:
     """
 
     def __call__(self, x):
+        # TODO make a new version
         exps = np.exp(x - max(x)) # numerical stability trick to minus the max value
         return exps / np.sum(exps)
 

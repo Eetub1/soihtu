@@ -4,15 +4,16 @@ from sklearn.model_selection import train_test_split
 
 from soihtu import nn
 from soihtu import optim
-from soihtu import Tensor
+from soihtu.tensor import Tensor
 
 
 def train(x, y, model, criterion, optimizer, epochs, verbose=True):
     accuracy = 0
     for i in range(epochs):
+        optimizer.zero_grad()
         y_prob = model(x)
         loss = criterion(y_prob, y)
-        model.backward(criterion.backward()) # differs from PyTorch API
+        loss.backward()
         optimizer.step()
 
         accuracy = np.mean((y_prob > 0.5) == y) * 100
@@ -22,6 +23,7 @@ def train(x, y, model, criterion, optimizer, epochs, verbose=True):
     
 
 def eval(x, y, model):
+    # remember no_grad
     y_prob = model(x)
     accuracy = np.mean((y_prob > 0.5) == y) * 100
     print(f"Test accuracy: {accuracy:.2f}%")
@@ -49,5 +51,5 @@ X_train, X_test, y_train, y_test = train_test_split(
 y_train = y_train.reshape(-1, 1)
 y_test = y_test.reshape(-1, 1)
 
-train(X_train, y_train, model, criterion, optimizer, epochs, False)
-eval(X_test, y_test, model)
+train(Tensor(X_train), y_train, model, criterion, optimizer, epochs, False)
+eval(Tensor(X_test), y_test, model)

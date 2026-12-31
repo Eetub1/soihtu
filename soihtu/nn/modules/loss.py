@@ -1,4 +1,5 @@
 import numpy as np
+from ...tensor import Tensor
 
 class BCELoss:
     """
@@ -9,10 +10,9 @@ class BCELoss:
         assert y.shape == y_prob.shape
 
         epsilon = 1e-7
-        self.y_prob = np.clip(y_prob, epsilon, 1 - epsilon)
-        self.y = y
+        y_prob = y_prob.clip(epsilon)
 
-        loss = -np.mean(y * np.log(self.y_prob) + (1 - y) * np.log(1 - self.y_prob))
+        loss = -np.mean(y * np.log(y_prob) + (1 - y) * np.log(1 - y_prob))
         return loss
 
     def backward(self):
