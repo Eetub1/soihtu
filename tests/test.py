@@ -16,16 +16,16 @@ def train(x, y, model, criterion, optimizer, epochs, verbose=True):
         loss.backward()
         optimizer.step()
 
-        accuracy = np.mean((y_prob > 0.5) == y) * 100
+        accuracy = np.mean((y_prob.data > 0.5) == y) * 100
         if verbose:
-            print(f"Iteration {i}, loss: {loss:.5f}, accuracy: {accuracy:.2f}%")
+            print(f"Iteration {i}, loss: {loss.data:.5f}, accuracy: {accuracy:.2f}%")
     print(f"Train accuracy: {accuracy:.2f}%")
     
 
 def eval(x, y, model):
     # remember no_grad
     y_prob = model(x)
-    accuracy = np.mean((y_prob > 0.5) == y) * 100
+    accuracy = np.mean((y_prob.data > 0.5) == y) * 100
     print(f"Test accuracy: {accuracy:.2f}%")
 
 

@@ -1,3 +1,5 @@
+import numpy as np
+
 class SGD:
 
     def __init__(self, parameters, lr):
@@ -10,4 +12,4 @@ class SGD:
 
     def zero_grad(self):
         for param in self.parameters:
-            param.grad = 0
+            param.grad = np.zeros_like(param.data)

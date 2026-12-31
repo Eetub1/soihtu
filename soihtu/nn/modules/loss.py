@@ -10,14 +10,9 @@ class BCELoss:
         assert y.shape == y_prob.shape
 
         epsilon = 1e-7
-        y_prob = y_prob.clip(epsilon)
-
-        loss = -np.mean(y * np.log(y_prob) + (1 - y) * np.log(1 - y_prob))
+        y_prob = y_prob.clip(epsilon, 1 - epsilon)
+        loss = -(y * y_prob.log() + (1 - y) * (1 - y_prob).log()).mean()
         return loss
-
-    def backward(self):
-        dL_dprob = - 1 / self.y.size * (self.y / self.y_prob - (1 - self.y) / (1 - self.y_prob))
-        return dL_dprob
 
 class CrossEntropyLoss:
     """
@@ -27,6 +22,7 @@ class CrossEntropyLoss:
     """
 
     def __call__(self, y_prob, y):
+        # TODO refactor
         assert y.shape == y_prob.shape
 
         self.y_prob = y_prob

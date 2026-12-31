@@ -1,16 +1,18 @@
 """
     The base version of this class is shamelessly copied from Andrej Karpathy's micrograd :)
+    I have added my own methods and logic to make it work with my library.
 """
 
 import numpy as np
 
 class Tensor:
+    __array_ufunc__ = None # tell numpy not to handle things by itself
 
-    def __init__(self, data, children=()):
+    def __init__(self, data, inputs=()):
         self.data = np.asarray(data, dtype=float)
         self.grad = np.zeros_like(self.data)
         self.backward_local = lambda: None # leaf nodes have an empty function
-        self.prev = set(children)
+        self.prev = set(inputs)
 
     def __add__(self, other):
         other = other if isinstance(other, Tensor) else Tensor(other)
@@ -72,21 +74,41 @@ class Tensor:
                 topo.append(v)
         build_topo(self)
 
-        self.grad = 1
+        # this needs to be initialized to 1.0 because the gradient of loss
+        # with respect to loss itself is just 1.0
+        self.grad = np.ones_like(self.data)
         for v in reversed(topo):
             v.backward_local()
 
-    def clip(self, epsilon):
-        out = Tensor(np.clip(self.data, epsilon, 1 - epsilon))
+    def clip(self, low, high):
+        out = Tensor(np.clip(self.data, low, high), (self,))
 
         def backward_local():
-            # TODO
-            pass
+            local_grad = (self.data > low) & (self.data < high)
+            self.grad += local_grad * out.grad
         out.backward_local = backward_local
 
         return out
 
+    def mean(self):
+        out = Tensor(np.mean(self.data), (self,))
 
+        def backward_local():
+            local_grad = 1 / self.data.size
+            self.grad += local_grad * out.grad
+        out.backward_local = backward_local
+
+        return out
+
+    def log(self):
+        out = Tensor(np.log(self.data), (self,))
+
+        def backward_local():
+            local_grad = 1.0 / self.data
+            self.grad += local_grad * out.grad
+        out.backward_local = backward_local
+
+        return out
 
     @property
     def shape(self):
