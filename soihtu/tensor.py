@@ -104,8 +104,24 @@ class Tensor:
         out = Tensor(np.log(self.data), (self,))
 
         def backward_local():
-            local_grad = 1.0 / self.data
-            self.grad += local_grad * out.grad
+            self.grad += 1.0 / self.data * out.grad
+        out.backward_local = backward_local
+
+        return out
+
+    def __matmul__(self, other): # self @ other
+        out = Tensor(self.data @ other.data, (self, other))
+
+        # Debug example
+        # (500, 2) @ (2, 50) -> (500, 50)
+        # out.grad.shape = (500, 50)
+        # self.grad should be of shape (500, 2)
+        # out.grad should be of shape (2, 50)
+
+        def backward_local():
+            # TODO this won't work if arrays are 3d
+            self.grad += out.grad @ other.data.T
+            other.grad += self.data.T @ out.grad
         out.backward_local = backward_local
 
         return out
@@ -134,6 +150,3 @@ class Tensor:
 
     def __rtruediv__(self, other): # other / self
         return other * self**-1
-
-    def __matmul__(self, other): # self @ other
-        return Tensor(self.data @ other.data)
