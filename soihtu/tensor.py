@@ -5,6 +5,24 @@
 
 import numpy as np
 
+def unbroadcast(arr, target_shape):
+    """
+        Helper that undoes numpy broadcasting.
+        The arr is summed down so that it has a shape of target_shape
+    """
+
+    # first remove unnecessary dimensions
+    while len(arr.shape) > len(target_shape):
+        arr = np.sum(arr, axis=0)
+
+    # make arr the right shape
+    for i in range(len(arr.shape)):
+        if target_shape[i] == 1 and arr.shape[i] != 1:
+            arr = np.sum(arr, axis=i, keepdims=True)
+
+    return arr
+
+
 class Tensor:
     __array_ufunc__ = None # tell numpy not to handle things by itself
 
@@ -19,8 +37,8 @@ class Tensor:
         out = Tensor(self.data + other.data, (self, other))
 
         def backward_local():
-            self.grad += out.grad
-            other.grad += out.grad
+            self.grad += unbroadcast(out.grad, self.data.shape)
+            other.grad += unbroadcast(out.grad, other.data.shape)
         out.backward_local = backward_local
 
         return out
@@ -30,8 +48,8 @@ class Tensor:
         out = Tensor(self.data * other.data, (self, other))
 
         def backward_local():
-            self.grad += other.data * out.grad
-            other.grad += self.data * out.grad
+            self.grad += unbroadcast(other.data * out.grad, self.data.shape)
+            other.grad += unbroadcast(self.data * out.grad, other.data.shape)
         out.backward_local = backward_local
 
         return out

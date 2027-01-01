@@ -22,5 +22,5 @@ class Linear():
 
         out = x @ self.weight
         if self.bias is not None:
-            out = out + self.bias # can't use += unless overloaded with __iadd__
+            out += self.bias
         return out
