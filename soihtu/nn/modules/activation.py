@@ -1,4 +1,5 @@
 import numpy as np
+from soihtu.tensor import Tensor
 
 class ReLU:
 
@@ -19,8 +20,8 @@ class Softmax:
     """
 
     def __call__(self, x):
-        # TODO make a new version
-        exps = np.exp(x - max(x)) # numerical stability trick to minus the max value
-        return exps / np.sum(exps)
+        max_val = Tensor(np.max(x.data)) # a single value wrapped in tensor
+        exps = (x - max_val).exp() # numerical stability trick to minus the max value
+        return exps / exps.sum(axis=1, keepdims=True)
 
 # TODO multilabel activation function

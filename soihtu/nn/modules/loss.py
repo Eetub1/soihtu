@@ -22,13 +22,10 @@ class CrossEntropyLoss:
     """
 
     def __call__(self, y_prob, y):
-        # TODO refactor
         assert y.shape == y_prob.shape
 
-        self.y_prob = y_prob
-        self.y = y
-
         epsilon = 1e-7
-        y_prob = np.clip(y_prob, epsilon, 1 - epsilon)
-        loss = -np.mean(np.sum(y * np.log(y_prob), axis=-1))
+        y_prob = y_prob.clip(epsilon, 1 - epsilon)
+        # loss = -np.mean(np.sum(y * np.log(y_prob), axis=-1))
+        loss = -(y * y_prob.log()).sum(axis=-1, keepdims=True).mean()
         return loss

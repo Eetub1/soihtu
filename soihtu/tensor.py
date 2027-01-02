@@ -32,6 +32,9 @@ class Tensor:
         self.backward_local = lambda: None # leaf nodes have an empty function
         self.prev = set(inputs)
 
+    def item(self):
+        return self.data
+
     def __add__(self, other):
         other = other if isinstance(other, Tensor) else Tensor(other)
         out = Tensor(self.data + other.data, (self, other))
@@ -123,6 +126,25 @@ class Tensor:
 
         def backward_local():
             self.grad += 1.0 / self.data * out.grad
+        out.backward_local = backward_local
+
+        return out
+
+    def exp(self):
+        exps = np.exp(self.data)
+        out = Tensor(exps, (self, ))
+
+        def backward_local():
+            self.grad += exps * out.grad
+        out.backward_local = backward_local
+
+        return out
+
+    def sum(self, axis=None, keepdims=True):
+        out = Tensor(np.sum(self.data, axis=axis, keepdims=keepdims), (self, ))
+        
+        def backward_local():
+            self.grad += 1 * out.grad
         out.backward_local = backward_local
 
         return out
